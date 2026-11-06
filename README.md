@@ -447,7 +447,7 @@ The inventory is not a completed license audit. The APK embeds AndroidX
 license texts under `META-INF/androidx/.../LICENSE.txt`; upstream sources and
 notices remain untouched.
 
-No DEX/native libraries, branded assets, telemetry providers or bundled
+No DEX/native libraries, telemetry providers or bundled
 third-party binaries were transplanted from that APK. Runtime dependencies here
 come from the licensed SDK and its normal Gradle dependencies (AndroidX/Kotlin),
 plus the public `com.github.luben:zstd-jni:1.5.7-1` Android AAR for offline CoT
@@ -455,6 +455,13 @@ decompression. Its BSD-2-Clause and bundled Zstandard BSD-3-Clause licenses are
 preserved under `app\src\main\assets\licenses\` and packaged in the APK; see
 `NOTICE`. The matching JVM jar is test-runtime-only, not an APK dependency.
 Their applicable notices/licenses remain separate from Somewear authorization.
+
+The Somewear company launcher icon is the upstream `res/nU.xml` vector from the
+authorized input APK, reused under the user's confirmed permission to copy
+Somewear material for this port. Brand/trademark rights remain with Somewear
+Labs; see `NOTICE`. Service `com.weartak.plugin.MENU_SUBTITLE` metadata sets
+the plugin-list subtitle to `Unfunded Request`. The separate Binder description,
+native screen and this README retain explicit operational limitations.
 
 ## License
 

@@ -2,6 +2,8 @@ package com.weartak.plugin.somewearlabs
 
 import android.app.Application
 import android.content.Intent
+import android.content.ComponentName
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.os.Process
 import com.weartak.plugin.sdk.WearTakPluginContract
@@ -36,6 +38,20 @@ class SomewearPluginBinderTest {
         assertFalse(binder.getCapabilities().hostedMainUi)
         assertTrue(binder.getCapabilities().externalMainActivity)
         assertFalse(binder.getMainUiState().getBoolean("messagingAvailable"))
+        binder.dispose()
+    }
+
+    @Test fun pluginListMetadataUsesRequestedSubtitleAndOfficialApplicationIcon() {
+        val binder = binder()
+        val info = binder.getPluginInfo()
+        assertEquals("Somewear", info.displayName)
+        assertEquals("Development BLE telemetry integration; messaging unavailable", info.description)
+        assertEquals(R.drawable.ic_somewear, context.applicationInfo.icon)
+        assertNotNull(context.getDrawable(R.drawable.ic_somewear))
+        val service = context.packageManager.getServiceInfo(
+            ComponentName(context, SomewearPluginService::class.java), PackageManager.GET_META_DATA,
+        )
+        assertEquals("Unfunded Request", service.metaData.getString("com.weartak.plugin.MENU_SUBTITLE"))
         binder.dispose()
     }
 
