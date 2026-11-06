@@ -414,7 +414,18 @@ wire fixture and exercise native Zstd checksum/streaming bounds without
 Bluetooth, accounts, host binding or network.
 
 The root `.gitlab-ci.yml` checks JDK 17/API 34 debug tests, lint and assembly
-plus SDK debug tests. MR jobs do not use release credentials. A protected-default-
+plus SDK debug tests. Each Android CI job uses the standard TAK Artifactory token
+service to exchange its job identity for an ephemeral repository token; no static
+repository credentials are copied or provisioned. Root Gradle settings prefer
+authenticated TAK `maven-release` when a complete nonblank credential pair exists,
+with public repositories retained for local builds without credentials. Both app
+and SDK test JVMs receive the same repository routing for Robolectric's separate
+Android-jar downloader. No launcher init script or verification bypass is used.
+The token service may require the triggering user to sign in to
+`https://artifacts.tak.gov` once; a reported login requirement blocks CI until
+the user completes it.
+
+MR jobs do not use release credentials. A protected-default-
 branch push additionally builds `signed-main-apk` using the existing inherited
 `WEARTAK_RELEASE_KEYSTORE_B64`, `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS`
 and `RELEASE_KEY_PASSWORD` variables. No signing material is stored in source,
