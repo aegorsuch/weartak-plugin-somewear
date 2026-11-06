@@ -413,11 +413,24 @@ test command with production watches attached. Tests decode an independent
 wire fixture and exercise native Zstd checksum/streaming bounds without
 Bluetooth, accounts, host binding or network.
 
-The root `.gitlab-ci.yml` prepares JDK 17/API 34 debug tests, lint and assembly
-plus SDK debug tests, following the bundled SDK runner pattern. It retains reports,
-not APKs, and defines no signing/publication job. Local YAML parsing is not remote
-GitLab validation; runner availability and project configuration remain unverified.
-No remote pipeline has been triggered.
+The root `.gitlab-ci.yml` checks JDK 17/API 34 debug tests, lint and assembly
+plus SDK debug tests. MR jobs do not use release credentials. A protected-default-
+branch push additionally builds `signed-main-apk` using the existing inherited
+`WEARTAK_RELEASE_KEYSTORE_B64`, `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS`
+and `RELEASE_KEY_PASSWORD` variables. No signing material is stored in source,
+reports or artifacts; the temporary keystore is removed on exit.
+
+The release artifact verifier rejects unsigned, debuggable, wrong-package,
+wrong-version and wrong-signer APKs. Required signer SHA-256 is
+`1579b600cd84e619e76a91c2db6b031938c999bc2aad926b9a51ec2b166d348d`,
+matching canonical template policy. Android versionCode is the positive
+`CI_PIPELINE_IID` (local builds default to 1); versionName remains `5.8.4-dev`
+to preserve telemetry-only development status. Verified output is
+`WearTAK-Plugin-Somewear-5.8.4-dev-p<CI_PIPELINE_IID>.apk`, with SHA-256 and
+commit/pipeline/job provenance, retained for 30 days. There is no tag/release
+publisher or automatic installation/activation. Production signing does not
+make Somewear messaging operational. Actual job success must be verified before
+describing any artifact as installable.
 
 Release packaging fails closed unless all of `RELEASE_STORE_FILE`,
 `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS` and `RELEASE_KEY_PASSWORD` are

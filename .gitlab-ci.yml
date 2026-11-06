@@ -1,5 +1,4 @@
-# Prepared only; runner availability/project configuration remain unverified.
-# No credential creation, signing, remote execution or publication is performed.
+# Release credentials are inherited only by the existing protected default branch.
 workflow:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
@@ -9,9 +8,9 @@ workflow:
 
 stages:
   - verify
+  - build
 
-plugin-check:
-  stage: verify
+.android-environment:
   image: eclipse-temurin:17-jdk-jammy
   tags:
     - linux-canary
@@ -25,7 +24,7 @@ plugin-check:
       set -euo pipefail
       test "$(uname -m)" = "x86_64"
       apt-get update -qq
-      apt-get install -y --no-install-recommends ca-certificates curl unzip
+      apt-get install -y --no-install-recommends ca-certificates curl unzip python3
       curl --fail --silent --show-error --location --retry 3 \
         --output /tmp/android-command-line-tools.zip \
         https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
@@ -37,7 +36,12 @@ plugin-check:
       SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
       "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses <<< "$(printf 'y\n%.0s' {1..100})"
       "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "platforms;android-34" "build-tools;34.0.0"
+
+plugin-check:
+  extends: .android-environment
+  stage: verify
   script:
+    - python3 -m unittest discover -s ci/tests -v
     - bash ./gradlew --no-daemon --console=plain :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :sdk:testDebugUnitTest
     - test -s app/build/outputs/apk/debug/app-debug.apk
   artifacts:
@@ -51,5 +55,27 @@ plugin-check:
       - app/build/reports/
       - sdk/build/reports/tests/
 
-# No release job or APK artifacts. Configure approved signing and verify signer
-# identity plus exact artifact provenance before adding release distribution.
+signed-main-apk:
+  extends: .android-environment
+  stage: build
+  script:
+    - |
+      set -euo pipefail
+      for name in WEARTAK_RELEASE_KEYSTORE_B64 RELEASE_STORE_PASSWORD RELEASE_KEY_ALIAS RELEASE_KEY_PASSWORD; do
+        test -n "${!name:-}" || { echo "Missing inherited release variable: $name"; exit 1; }
+      done
+      RELEASE_STORE_FILE="$(mktemp "$CI_PROJECT_DIR/.release-keystore.XXXXXX")"
+      export RELEASE_STORE_FILE
+      trap 'rm -f -- "$RELEASE_STORE_FILE"' EXIT
+      chmod 600 "$RELEASE_STORE_FILE"
+      printf '%s' "$WEARTAK_RELEASE_KEYSTORE_B64" | base64 --decode > "$RELEASE_STORE_FILE"
+      unset WEARTAK_RELEASE_KEYSTORE_B64
+      bash ./gradlew --no-daemon --console=plain :app:assembleRelease
+      python3 ci/package_release.py
+  artifacts:
+    when: on_success
+    expire_in: 30 days
+    paths:
+      - artifacts/
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_REF_PROTECTED == "true" && $CI_PIPELINE_SOURCE == "push"'

@@ -9,6 +9,9 @@ val releaseAlias = providers.environmentVariable("RELEASE_KEY_ALIAS")
 val releaseKeyPassword = providers.environmentVariable("RELEASE_KEY_PASSWORD")
 val releaseSigningReady = listOf(releaseStore, releaseStorePassword, releaseAlias, releaseKeyPassword)
     .all { it.orNull?.isNotBlank() == true }
+val pipelineCode = providers.environmentVariable("CI_PIPELINE_IID").orNull?.let {
+    requireNotNull(it.toIntOrNull()?.takeIf { code -> code > 0 }) { "CI_PIPELINE_IID must be a positive Android version code" }
+} ?: 1
 
 android {
     namespace = "com.weartak.plugin.somewearlabs"
@@ -18,7 +21,7 @@ android {
         applicationId = "com.weartak.plugin.somewearlabs"
         minSdk = 30
         targetSdk = 34
-        versionCode = 1
+        versionCode = pipelineCode
         versionName = "5.8.4-dev"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
