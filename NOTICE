@@ -1,0 +1,27 @@
+WearTAK Somewear development integration
+
+This implementation uses locally observed interfaces from an authorized
+Somewear ATAK APK. User-confirmed authorization is recorded in README.md.
+The original APK and its notices remain unchanged and are not redistributed.
+No blanket public license for Somewear or bundled third-party material is
+asserted.
+
+WearTAK Plugin SDK:
+https://git.tak.gov/weartak-plugins/weartak-plugin-sdk.git
+Source revision: af3f6763d75265415a324f8a616c7b00747e182a
+GNU General Public License version 3; see sdk\LICENSE.
+
+AndroidX and Kotlin runtime dependencies retain their upstream licenses.
+The input APK's independently licensed DEX/native dependencies are not reused.
+
+Gradle 8.10.2 wrapper tooling retains its Apache License 2.0 launcher
+headers. Redistribution license and distribution notice are preserved at
+gradle/LICENSE and gradle/NOTICE, also covering the SDK's matching wrapper.
+
+Modern CoT decompression uses the separate public Maven dependency
+com.github.luben:zstd-jni:1.5.7-1 (Android AAR), not Somewear's binaries.
+zstd-jni is BSD-2-Clause, copyright 2015-present Luben Karavelov.
+Its bundled Zstandard 1.5.7 is BSD-3-Clause, copyright Meta Platforms, Inc.
+and affiliates. Full upstream notices/licenses ship in the APK at:
+assets/licenses/zstd-jni-LICENSE.txt
+assets/licenses/zstd-LICENSE.txt
