@@ -4,4 +4,7 @@ local.properties
 *.jks
 *.keystore
 signing.properties
+.release-keystore.*
+artifacts/
+__pycache__/
 .idea/

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Somewear</string>
+    <string name="heading">Somewear</string>
+    <string name="development">Development: telemetry only</string>
+    <string name="permission">Allow Bluetooth</string>
+    <string name="scan">Find devices</string>
+    <string name="settings">Bluetooth settings</string>
+    <string name="connect">Connect %1$s</string>
+    <string name="pair_first">%1$s: pair in settings</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="refresh">Read device information</string>
+    <string name="no_devices">No devices found. Turn on nearby Somewear hardware, pair in Bluetooth settings, then scan.</string>
+    <string name="limits">BLE link is not satellite or mesh connectivity. Messaging, CoT, SOS, PTT, account registration and firmware updates are unavailable in this development build.</string>
+    <string name="telemetry">Firmware: %1$s\nBattery: %2$s\nFrames received: %3$d</string>
+    <string name="unknown">Not received</string>
+    <string name="permission_denied">Bluetooth permission denied. Allow permission to discover or connect.</string>
+    <string name="settings_unavailable">Bluetooth settings unavailable on this device.</string>
+</resources>
