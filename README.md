@@ -414,7 +414,18 @@ wire fixture and exercise native Zstd checksum/streaming bounds without
 Bluetooth, accounts, host binding or network.
 
 The root `.gitlab-ci.yml` checks JDK 17/API 34 debug tests, lint and assembly
-plus SDK debug tests. MR jobs do not use release credentials. A protected-default-
+plus SDK debug tests. Each Android CI job uses the standard TAK Artifactory token
+service to exchange its job identity for an ephemeral repository token; no static
+repository credentials are copied or provisioned. Root Gradle settings prefer
+authenticated TAK `maven-release` when a complete nonblank credential pair exists,
+with public repositories retained for local builds without credentials. Both app
+and SDK test JVMs receive the same repository routing for Robolectric's separate
+Android-jar downloader. No launcher init script or verification bypass is used.
+The token service may require the triggering user to sign in to
+`https://artifacts.tak.gov` once; a reported login requirement blocks CI until
+the user completes it.
+
+MR jobs do not use release credentials. A protected-default-
 branch push additionally builds `signed-main-apk` using the existing inherited
 `WEARTAK_RELEASE_KEYSTORE_B64`, `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS`
 and `RELEASE_KEY_PASSWORD` variables. No signing material is stored in source,
@@ -447,7 +458,7 @@ The inventory is not a completed license audit. The APK embeds AndroidX
 license texts under `META-INF/androidx/.../LICENSE.txt`; upstream sources and
 notices remain untouched.
 
-No DEX/native libraries, branded assets, telemetry providers or bundled
+No DEX/native libraries, telemetry providers or bundled
 third-party binaries were transplanted from that APK. Runtime dependencies here
 come from the licensed SDK and its normal Gradle dependencies (AndroidX/Kotlin),
 plus the public `com.github.luben:zstd-jni:1.5.7-1` Android AAR for offline CoT
@@ -455,6 +466,13 @@ decompression. Its BSD-2-Clause and bundled Zstandard BSD-3-Clause licenses are
 preserved under `app\src\main\assets\licenses\` and packaged in the APK; see
 `NOTICE`. The matching JVM jar is test-runtime-only, not an APK dependency.
 Their applicable notices/licenses remain separate from Somewear authorization.
+
+The Somewear company launcher icon is the upstream `res/nU.xml` vector from the
+authorized input APK, reused under the user's confirmed permission to copy
+Somewear material for this port. Brand/trademark rights remain with Somewear
+Labs; see `NOTICE`. Service `com.weartak.plugin.MENU_SUBTITLE` metadata sets
+the plugin-list subtitle to `Unfunded Request`. The separate Binder description,
+native screen and this README retain explicit operational limitations.
 
 ## License
 

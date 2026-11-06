@@ -6,6 +6,14 @@ The original APK and its notices remain unchanged and are not redistributed.
 No blanket public license for Somewear or bundled third-party material is
 asserted.
 
+Somewear company icon:
+app/src/main/res/drawable/ic_somewear.xml reproduces the launcher vector
+res/nU.xml from the authorized Somewear ATAK APK version 1.1.26 (5.8.0).
+Input SHA-256: bd44d6ea85747990bbc1842bb7ecf421a547f63843d07563feaa6bffa03495cc.
+Reused under the user's confirmed Somewear permission for this integration.
+Somewear Labs retains its branding/trademark rights; this is not a GPL
+license grant for the mark or an assertion of vendor endorsement.
+
 WearTAK Plugin SDK:
 https://git.tak.gov/weartak-plugins/weartak-plugin-sdk.git
 Source revision: af3f6763d75265415a324f8a616c7b00747e182a

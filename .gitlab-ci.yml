@@ -1,4 +1,11 @@
 # Release credentials are inherited only by the existing protected default branch.
+include:
+  - project: devsecops/gitlab-ci-common
+    ref: master
+    file: /template/artifactory_token_service.yml
+
+before_script: []
+
 workflow:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
@@ -10,7 +17,15 @@ stages:
   - verify
   - build
 
+.artifactory_credentials:
+  extends: .artifactory_service_create_token_bash
+  before_script:
+    - !reference [.artifactory_service_create_token_bash, before_script]
+    - export ARTIFACTORY_USER="$GITLAB_USER_EMAIL"
+    - export ARTIFACTORY_PASSWORD="$CI_JOB_ARTIFACTORY_TOKEN"
+
 .android-environment:
+  extends: .artifactory_credentials
   image: eclipse-temurin:17-jdk-jammy
   tags:
     - linux-canary
@@ -20,6 +35,7 @@ stages:
     GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
     ANDROID_COMMAND_LINE_TOOLS_SHA256: "2d2d50857e4eb553af5a6dc3ad507a17adf43d115264b1afc116f95c92e5e258"
   before_script:
+    - !reference [.artifactory_credentials, before_script]
     - |
       set -euo pipefail
       test "$(uname -m)" = "x86_64"
