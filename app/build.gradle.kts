@@ -22,7 +22,7 @@ android {
         minSdk = 30
         targetSdk = 34
         versionCode = pipelineCode
-        versionName = "5.8.4-dev"
+        versionName = "5.9.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures { buildConfig = true }

@@ -20,7 +20,7 @@ real BLE telemetry client, not an ATAK APK wrapper.
 
 ## Status
 
-**5.8.4-dev: telemetry-only development build. Not an operational messaging port.**
+**5.9.0: telemetry-only development build. Not an operational messaging port.**
 
 The transport and Binder paths have offline automated coverage. No Somewear
 hardware, watches, production WearTAK host, live account or network service was
@@ -435,9 +435,9 @@ The release artifact verifier rejects unsigned, debuggable, wrong-package,
 wrong-version and wrong-signer APKs. Required signer SHA-256 is
 `1579b600cd84e619e76a91c2db6b031938c999bc2aad926b9a51ec2b166d348d`,
 matching canonical template policy. Android versionCode is the positive
-`CI_PIPELINE_IID` (local builds default to 1); versionName remains `5.8.4-dev`
-to preserve telemetry-only development status. Verified output is
-`WearTAK-Plugin-Somewear-5.8.4-dev-p<CI_PIPELINE_IID>.apk`, with SHA-256 and
+`CI_PIPELINE_IID` (local builds default to 1); versionName is `5.9.0`.
+Verified output is
+`WearTAK-Plugin-Somewear-5.9.0-p<CI_PIPELINE_IID>.apk`, with SHA-256 and
 commit/pipeline/job provenance, retained for 30 days. There is no tag/release
 publisher or automatic installation/activation. Production signing does not
 make Somewear messaging operational. Actual job success must be verified before
