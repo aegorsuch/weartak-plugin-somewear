@@ -9,7 +9,7 @@ import subprocess
 
 EXPECTED_SIGNER = "1579b600cd84e619e76a91c2db6b031938c999bc2aad926b9a51ec2b166d348d"
 EXPECTED_PACKAGE = "com.weartak.plugin.somewearlabs"
-EXPECTED_VERSION = "5.8.4-dev"
+EXPECTED_VERSION = "5.9.0"
 
 
 def verify_metadata(certificates, badging, pipeline_iid):

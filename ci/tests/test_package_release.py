@@ -15,7 +15,7 @@ class ReleaseArtifactTest(unittest.TestCase):
         return f"package: name='{package}' versionCode='{code}' versionName='{version}'\n"
 
     def test_exact_production_identity_and_pipeline_name(self):
-        self.assertEqual("WearTAK-Plugin-Somewear-5.8.4-dev-p42.apk",
+        self.assertEqual("WearTAK-Plugin-Somewear-5.9.0-p42.apk",
                          release.verify_metadata(self.certificates(), self.badging(), "42"))
 
     def test_debug_or_unknown_signer_rejected(self):
@@ -28,7 +28,8 @@ class ReleaseArtifactTest(unittest.TestCase):
                 release.verify_metadata(certificates, self.badging(), "42")
 
     def test_wrong_package_version_and_pipeline_code_rejected(self):
-        for badging in (self.badging(package="other"), self.badging(code="1"), self.badging(version="other"), ""):
+        for badging in (self.badging(package="other"), self.badging(code="1"),
+                        self.badging(version="5.8.4-dev"), self.badging(version="other"), ""):
             with self.assertRaises(ValueError):
                 release.verify_metadata(self.certificates(), badging, "42")
 
