@@ -435,7 +435,9 @@ The release artifact verifier rejects unsigned, debuggable, wrong-package,
 wrong-version and wrong-signer APKs. Required signer SHA-256 is
 `1579b600cd84e619e76a91c2db6b031938c999bc2aad926b9a51ec2b166d348d`,
 matching canonical template policy. Android versionCode is the positive
-`CI_PIPELINE_IID` (local builds default to 1); versionName is `5.9.0`.
+`CI_PIPELINE_IID` (local builds default to 1); CI versionName is
+`5.9.0-p<CI_PIPELINE_IID>+<first-8-characters-of-CI_COMMIT_SHA>` (local builds
+remain `5.9.0`).
 Verified output is
 `WearTAK-Plugin-Somewear-5.9.0-p<CI_PIPELINE_IID>.apk`, with SHA-256 and
 commit/pipeline/job provenance, retained for 30 days. There is no tag/release
