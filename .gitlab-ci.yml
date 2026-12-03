@@ -13,6 +13,13 @@ workflow:
       when: never
     - if: '$CI_COMMIT_BRANCH'
 
+cache:
+  key: "weartak-plugin-gradle-protected"
+  paths:
+    - .gradle/wrapper/
+    - .gradle/caches/
+  policy: pull-push
+
 stages:
   - verify
   - build
