@@ -9,9 +9,16 @@ val releaseAlias = providers.environmentVariable("RELEASE_KEY_ALIAS")
 val releaseKeyPassword = providers.environmentVariable("RELEASE_KEY_PASSWORD")
 val releaseSigningReady = listOf(releaseStore, releaseStorePassword, releaseAlias, releaseKeyPassword)
     .all { it.orNull?.isNotBlank() == true }
-val pipelineCode = providers.environmentVariable("CI_PIPELINE_IID").orNull?.let {
+val pipelineIid = providers.environmentVariable("CI_PIPELINE_IID").orNull
+val pipelineCode = pipelineIid?.let {
     requireNotNull(it.toIntOrNull()?.takeIf { code -> code > 0 }) { "CI_PIPELINE_IID must be a positive Android version code" }
 } ?: 1
+val pipelineVersionName = pipelineIid?.let { iid ->
+    val commitSha = requireNotNull(
+        providers.environmentVariable("CI_COMMIT_SHA").orNull?.takeIf { sha -> sha.matches(Regex("[0-9a-f]{40}")) }
+    ) { "CI_COMMIT_SHA must be a canonical 40-character lowercase SHA" }
+    "5.9.0-p${iid}+${commitSha.take(8)}"
+} ?: "5.9.0"
 
 android {
     namespace = "com.weartak.plugin.somewearlabs"
@@ -22,7 +29,7 @@ android {
         minSdk = 30
         targetSdk = 34
         versionCode = pipelineCode
-        versionName = "5.9.0"
+        versionName = pipelineVersionName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures { buildConfig = true }

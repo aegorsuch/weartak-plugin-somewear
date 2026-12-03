@@ -9,23 +9,30 @@ import subprocess
 
 EXPECTED_SIGNER = "1579b600cd84e619e76a91c2db6b031938c999bc2aad926b9a51ec2b166d348d"
 EXPECTED_PACKAGE = "com.weartak.plugin.somewearlabs"
-EXPECTED_VERSION = "5.9.0"
+BASE_VERSION = "5.9.0"
 
 
-def verify_metadata(certificates, badging, pipeline_iid):
+def pipeline_version_name(pipeline_iid, commit_sha):
+    return f"{BASE_VERSION}-p{pipeline_iid}+{commit_sha[:8]}"
+
+
+def verify_metadata(certificates, badging, pipeline_iid, commit_sha):
     if not re.fullmatch(r"[1-9][0-9]*", pipeline_iid) or int(pipeline_iid) > 2147483647:
         raise ValueError("Invalid CI pipeline version code")
+    if not re.fullmatch(r"[0-9a-f]{40}", commit_sha):
+        raise ValueError("Invalid source commit SHA")
     signers = re.findall(r"^Signer #[0-9]+ certificate SHA-256 digest: ([0-9a-fA-F]+)$",
                         certificates, re.MULTILINE)
     if [value.lower() for value in signers] != [EXPECTED_SIGNER]:
         raise ValueError("APK must have exactly the approved production signer")
     package = re.search(r"^package: name='([^']+)' versionCode='([^']+)' versionName='([^']+)'",
                         badging, re.MULTILINE)
-    if not package or package.groups() != (EXPECTED_PACKAGE, pipeline_iid, EXPECTED_VERSION):
+    if not package or package.groups() != (
+            EXPECTED_PACKAGE, pipeline_iid, pipeline_version_name(pipeline_iid, commit_sha)):
         raise ValueError("Unexpected release package, version or pipeline version code")
     if re.search(r"^application-debuggable(?:\s|$)", badging, re.MULTILINE):
         raise ValueError("Debuggable APK is not a production-signed release artifact")
-    return f"WearTAK-Plugin-Somewear-{EXPECTED_VERSION}-p{pipeline_iid}.apk"
+    return f"WearTAK-Plugin-Somewear-{BASE_VERSION}-p{pipeline_iid}.apk"
 
 
 def main():
@@ -36,10 +43,9 @@ def main():
     certificates = subprocess.check_output(
         [str(tools / "apksigner"), "verify", "--print-certs", str(source)], text=True)
     badging = subprocess.check_output([str(tools / "aapt2"), "dump", "badging", str(source)], text=True)
-    name = verify_metadata(certificates, badging, os.environ["CI_PIPELINE_IID"])
     sha = os.environ["CI_COMMIT_SHA"]
-    if not re.fullmatch(r"[0-9a-f]{40}", sha):
-        raise ValueError("Invalid source commit SHA")
+    pipeline_iid = os.environ["CI_PIPELINE_IID"]
+    name = verify_metadata(certificates, badging, pipeline_iid, sha)
     output = Path("artifacts")
     output.mkdir(exist_ok=True)
     destination = output / name
@@ -48,8 +54,8 @@ def main():
     (output / "verified-apk.sha256").write_text(f"{digest}  {name}\n", encoding="utf-8")
     provenance = {
         "apk": name, "sha256": digest, "signerSha256": EXPECTED_SIGNER,
-        "package": EXPECTED_PACKAGE, "versionName": EXPECTED_VERSION,
-        "versionCode": int(os.environ["CI_PIPELINE_IID"]),
+        "package": EXPECTED_PACKAGE, "versionName": pipeline_version_name(pipeline_iid, sha),
+        "versionCode": int(pipeline_iid),
         "commitSha": sha, "pipelineId": os.environ["CI_PIPELINE_ID"],
         "pipelineUrl": os.environ["CI_PIPELINE_URL"], "jobId": os.environ["CI_JOB_ID"],
         "operational": False, "scope": "Production-signed telemetry-only development build",
