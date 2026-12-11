@@ -51,6 +51,11 @@ class SomewearPluginBinderTest {
         val service = context.packageManager.getServiceInfo(
             ComponentName(context, SomewearPluginService::class.java), PackageManager.GET_META_DATA,
         )
+        assertEquals("Somewear OFFLINE fixture", context.applicationInfo.loadLabel(context.packageManager).toString())
+        val activity = context.packageManager.getActivityInfo(
+            ComponentName(context, MainActivity::class.java), 0,
+        )
+        assertEquals("Somewear OFFLINE fixture", activity.loadLabel(context.packageManager).toString())
         assertEquals("Unfunded Request", service.metaData.getString("com.weartak.plugin.MENU_SUBTITLE"))
         binder.dispose()
     }
