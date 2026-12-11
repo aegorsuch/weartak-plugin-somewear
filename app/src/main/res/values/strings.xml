@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Somewear</string>
+    <string name="launcher_name">WearTAK Plugin Somewear</string>
     <string name="heading">Somewear</string>
     <string name="development">Development: telemetry only</string>
     <string name="permission">Allow Bluetooth</string>

@@ -26,6 +26,7 @@
         android:theme="@style/AppTheme" android:supportsRtl="true">
         <meta-data android:name="com.google.android.wearable.standalone" android:value="true" />
         <activity android:name=".MainActivity" android:exported="true"
+            android:label="@string/launcher_name"
             android:taskAffinity="${applicationId}">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

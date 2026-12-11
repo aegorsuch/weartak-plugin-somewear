@@ -53,6 +53,7 @@ android {
             versionNameSuffix = "-offlinefixture"
             matchingFallbacks += "debug"
             resValue("string", "app_name", "Somewear OFFLINE fixture")
+            resValue("string", "launcher_name", "Somewear OFFLINE fixture")
             resValue("string", "development", "OFFLINE fixture: no account or radio")
         }
     }
